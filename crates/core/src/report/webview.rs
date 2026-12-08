@@ -1,4 +1,5 @@
 //! WebView2 화면 프로세스가 죽었을 때(흰 화면) — 기록을 남기고 화면을 다시 연다.
+//! WebView2 전체(브라우저 프로세스)가 끝나면 프로그램을 스스로 다시 띄운다. 켜자마자 또 끝나면(되풀이) 안내 창만 띄운다.
 //! https://learn.microsoft.com/microsoft-edge/webview2/concepts/process-related-events
 
 use super::{fatal_box, record};
@@ -11,10 +12,16 @@ use windows::core::{Interface, PWSTR};
 /// 같은 사고가 되풀이돼도 보고는 이 간격에 하나만
 const THROTTLE: Duration = Duration::from_secs(30);
 static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+/// 켠 뒤 이만큼 지나기 전에 WebView2 전체가 끝나면 스스로 다시 띄우지 않는다(다시 띄워도 또 끝나는 되풀이를 막는다)
+const MIN_UPTIME: Duration = Duration::from_secs(60);
+static STARTED: Mutex<Option<Instant>> = Mutex::new(None);
 
 /// 앱의 setup 에서 메인 화면의 컨트롤러로 한 번 부른다(`with_webview` 안 — 화면 스레드).
 /// 실패해도 조용히 넘어간다
 pub fn watch_webview2(controller: &ICoreWebView2Controller) {
+    if let Ok(mut s) = STARTED.lock() {
+        s.get_or_insert_with(Instant::now);
+    }
     // SAFETY: 화면 스레드에서 받은 살아 있는 컨트롤러의 COM 호출
     let Ok(wv) = (unsafe { controller.CoreWebView2() }) else { return };
     let handler = ProcessFailedEventHandler::create(Box::new(|sender, args| {
@@ -84,6 +91,9 @@ fn on_failed(sender: Option<ICoreWebView2>, args: &ICoreWebView2ProcessFailedEve
         }
         Action::Note => {}
         Action::Restart => {
+            if relaunch() {
+                std::process::exit(1);
+            }
             fatal_box(
                 "PortDock",
                 crate::tr!(
@@ -94,6 +104,20 @@ fn on_failed(sender: Option<ICoreWebView2>, args: &ICoreWebView2ProcessFailedEve
             std::process::exit(1);
         }
     }
+}
+
+/// 켠 지 MIN_UPTIME 이 지났으면 같은 인자로 프로그램을 새로 띄운다. 띄웠으면 true
+fn relaunch() -> bool {
+    let uptime = STARTED.lock().ok().and_then(|s| *s).map(|t| t.elapsed()).unwrap_or_default();
+    if !should_relaunch(uptime) {
+        return false;
+    }
+    let Ok(exe) = std::env::current_exe() else { return false };
+    std::process::Command::new(exe).args(std::env::args_os().skip(1)).spawn().is_ok()
+}
+
+fn should_relaunch(uptime: Duration) -> bool {
+    uptime >= MIN_UPTIME
 }
 
 /// 마지막 보고에서 THROTTLE 이 지났으면 true(그리고 지금을 기억한다)
@@ -117,5 +141,18 @@ fn reason_name(r: COREWEBVIEW2_PROCESS_FAILED_REASON) -> &'static str {
         COREWEBVIEW2_PROCESS_FAILED_REASON_OUT_OF_MEMORY => "out of memory",
         COREWEBVIEW2_PROCESS_FAILED_REASON_PROFILE_DELETED => "profile deleted",
         _ => "other",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn relaunch_only_after_min_uptime() {
+        assert!(!should_relaunch(Duration::ZERO));
+        assert!(!should_relaunch(MIN_UPTIME - Duration::from_millis(1)));
+        assert!(should_relaunch(MIN_UPTIME));
+        assert!(should_relaunch(Duration::from_secs(3600)));
     }
 }
