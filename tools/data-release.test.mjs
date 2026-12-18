@@ -62,9 +62,9 @@ test("바뀐 점: 모든 장비가 «더함» 에 한 번씩, 최근 날짜가 �
   assert.deepEqual(l2[0], { date: "2099-01-02", version: "2099.01", added: [], rechecked: [two.id] });
 });
 
-test("llms-full.txt 장비 요약은 200KB 이하 — 넘으면 요약을 줄이거나 나눈다", () => {
+test("llms-full.txt 장비 요약은 320KB 이하 — 넘으면 요약을 줄이거나 나눈다(NEX1200 1,516칸이 더해져 195→320KB)", () => {
   const body = devicesDigest(devices, (d) => ({ page: `https://portdock.dev/en/devices/${d.id}/`, json: `https://portdock.dev/devices/${d.id}.json`, md: `https://portdock.dev/devices/${d.id}.md` }));
-  assert.ok(Buffer.byteLength(body) < 195 * 1024, `${Math.round(Buffer.byteLength(body) / 1024)}KB`);
+  assert.ok(Buffer.byteLength(body) < 320 * 1024, `${Math.round(Buffer.byteLength(body) / 1024)}KB`);
   assert.equal(body.split("\n").filter((l) => /^ {2}- (HR|IR|CO|DI) \d+ /.test(l)).length, devices.reduce((n, d) => n + d.registers.length, 0));
 });
 
@@ -77,5 +77,5 @@ test("빌드 결과(site/dist)의 all.json·장비 JSON 이 함께 나간 /data/
   const v = read("data/version.json");
   assert.equal(v.contentHash, all.contentHash);
   assert.equal(v.citation, all.citation);
-  assert.ok(fs.statSync(path.join(dist, "llms-full.txt")).size < 200 * 1024);
+  assert.ok(fs.statSync(path.join(dist, "llms-full.txt")).size < 320 * 1024);
 });
