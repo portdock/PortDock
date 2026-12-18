@@ -7,7 +7,7 @@ import AdSlot from "../components/AdSlot.astro";
 import UseNotice from "../components/UseNotice.astro";
 import Crumbs from "../components/Crumbs.astro";
 import ListFilter from "../components/ListFilter.astro";
-import { toolById } from "../data/tools";
+import { RELEASED, latest, toolById } from "../data/tools";
 import { GUIDES } from "../data/guides";
 import { webToolByPath } from "../data/webTools";
 import { CC_BY, DEVICES, LICENSE_URL, RELEASE, SCHEMA_URL, dataHome, devPath, rawUrl, sourceUrl } from "../data/devices";
@@ -314,6 +314,41 @@ const ld = {
           <p class="note">
             {lang === "ko" ? "프레임을 붙여 넣어 풀어 보는 곳: " : "To check a frame, paste it here: "}<a href={link(lang, "tools/modbus-decoder/")}>{pageName(lang, "tools/modbus-decoder/")}</a>
           </p>
+        </>
+      )
+    }
+
+    {
+      core && RELEASED && (
+        <>
+          <h2>{lang === "ko" ? "장비 없이 바로 시험하기" : "Try it without the device"}</h2>
+          <p>
+            {lang === "ko"
+              ? "이 장비가 없어도 같은 레지스터 맵을 PC 에서 띄울 수 있습니다. 통신 프로그램·HMI·PLC 연동을 만드는 중에 실물이 없을 때 쓰세요. 값은 시험용 예시(대부분 0)이고 실제 측정값이 아닙니다."
+              : "You can serve this same register map from your PC when you don't have the device, for example while building a data logger, HMI or PLC link. Values are test examples (mostly 0), not real readings."}
+          </p>
+          <ol>
+            <li>
+              {lang === "ko" ? "무료 " : "Download the free "}
+              <a href={latest(`${slave.file}-portable.zip`)}>{lang === "ko" ? "PortDock Modbus Slave 휴대판(zip)" : "PortDock Modbus Slave portable (zip)"}</a>
+              {lang === "ko" ? " 을 받아 압축을 풀고 실행합니다. 설치가 필요 없습니다." : ", unzip it and run it. No installation needed."}
+            </li>
+            <li>
+              {lang === "ko"
+                ? `연결 방식 «TCP» 의 기본값(127.0.0.1, 포트 502)으로 «시작» 을 누르고, 국번(Slave ID)을 ${frameUnit} 로 둡니다.`
+                : `Leave «TCP» at its defaults (127.0.0.1, port 502), press «Start», and keep the Slave ID at ${frameUnit}.`}
+            </li>
+            <li>
+              {lang === "ko"
+                ? <>도구줄의 «장비 흉내…» 에서 <b>{name}</b> 을 고릅니다. 이 페이지의 표와 같은 이름·형식·배율로 칸이 채워집니다.</>
+                : <>On the toolbar choose «Emulate device…» and pick <b>{name}</b>. The cells are filled with the same names, types and scales as the table on this page.</>}
+            </li>
+            <li>
+              {lang === "ko"
+                ? <>이제 <a href={link(lang, `${master.id}/`)}>{master.name}</a> 이나 직접 만든 프로그램으로 127.0.0.1:502 에 접속해 위 예제 요청과 같은 주소·개수를 읽어 봅니다(TCP 로 붙이므로 프레임은 MBAP 꼴이 됩니다).</>
+                : <>Now connect <a href={link(lang, `${master.id}/`)}>{master.name}</a> or your own program to 127.0.0.1:502 and read the same addresses and counts as the example requests above (over TCP the frames use the MBAP header).</>}
+            </li>
+          </ol>
         </>
       )
     }
