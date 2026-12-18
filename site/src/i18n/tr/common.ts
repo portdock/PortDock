@@ -21,6 +21,7 @@ export default {
     "port-inspector": "COM portları, ağ bağdaştırıcıları, PC ayarları ve kablosuz bağlantılar (Wi-Fi, Bluetooth) için salt okunur denetim",
     "plc-simulator": "MC protokolü (SLMP) sunucu simülatörü — HMI ve veri toplama yazılımını PLC olmadan test edin",
     "hw-tester": "Wi-Fi ve internet kopmalarını ve gecikmeyi kaydeder; Bluetooth ve USB bağlantı kayıtları da tutar (0.10.0 sürümünden itibaren)",
+    packet: "Paket çözümleyici — Modbus TCP, MC (SLMP) ve LS XGT: istek/yanıt eşleştirme, yanıt süreleri, yanıtsız istekler, canlı yakalama",
     mcp: "Yapay zekâ istemcileri için MCP sunucusu — portları, Modbus, MC ve SCPI’yi okur; yalnızca bu PC’deki simülatörlere yazar",
   } satisfies Record<Tool["id"], string>,
 

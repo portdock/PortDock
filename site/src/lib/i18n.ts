@@ -249,6 +249,8 @@ export function appText(x: Tool, lang: SiteLang, ctx: { nDevices: number }): App
       faq: x.faq?.map((f) => ({ q: f.q[lang], a: f.a[lang] })),
       similar: x.similar?.[lang],
     };
+  // Packet 소개는 한국어·영어만 있다(scope.ts 번역 범위 밖) — 추가 언어에서 부르면 번역 누락이므로 멈춘다
+  if (x.id === "packet") throw new Error(`${lang}: packet 소개 쪽 번역 없음`);
   const d = page8(lang, x.id);
   const s = (v: string | ((c: { nDevices: number }) => string)) => (typeof v === "function" ? v(ctx) : v);
   const common = x.assets === "mcp" ? [] : [toolPage8(lang).screenLang];

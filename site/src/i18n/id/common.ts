@@ -21,6 +21,7 @@ export default {
     "port-inspector": "Pemeriksa port COM, adaptor jaringan, pengaturan PC, dan nirkabel (Wi-Fi, Bluetooth) — hanya baca",
     "plc-simulator": "Simulator server MC protocol (SLMP) — uji HMI dan program pengumpul data tanpa PLC",
     "hw-tester": "Merekam putus dan latensi Wi-Fi serta internet, plus log sambung/putus Bluetooth dan USB (mulai 0.10.0)",
+    packet: "Penganalisis paket — Modbus TCP, MC (SLMP) dan LS XGT: pasangan permintaan/respons, waktu respons, permintaan tanpa jawaban, tangkapan langsung",
     mcp: "Server MCP untuk klien AI — membaca port, Modbus, MC, dan SCPI; menulis hanya ke simulator di PC ini",
   } satisfies Record<Tool["id"], string>,
 

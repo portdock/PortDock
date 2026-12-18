@@ -21,6 +21,7 @@ export default {
     "port-inspector": "COM ポート・LAN アダプター・PC 設定・無線(Wi-Fi・Bluetooth)の読み取り専用点検",
     "plc-simulator": "MC プロトコル(SLMP)サーバーシミュレータ — PLC なしで HMI・収集ソフトを試験",
     "hw-tester": "Wi-Fi・インターネットの切断・遅延の記録、Bluetooth・USB(0.10.0 から)の接続・切断の記録",
+    packet: "パケット解析 — Modbus TCP・MC(SLMP)・LS XGT の要求/応答の対応付け、応答時間・無応答、リアルタイムキャプチャ",
     mcp: "AI クライアント用 MCP サーバー — ポート・Modbus・MC・SCPI の読み取り+この PC のシミュレータにだけ書き込み",
   } satisfies Record<Tool["id"], string>,
 

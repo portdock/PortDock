@@ -21,6 +21,7 @@ export default {
     "port-inspector": "Prüfung von COM-Ports, Netzwerkadaptern, PC-Einstellungen und Funk (WLAN, Bluetooth) — nur lesend",
     "plc-simulator": "Server-Simulator für das MC-Protokoll (SLMP) — HMI und Datenerfassung ohne SPS testen",
     "hw-tester": "Protokolliert WLAN- und Internetabbrüche und Latenz, dazu Verbindungen von Bluetooth und USB (ab 0.10.0)",
+    packet: "Paketanalyse — Modbus TCP, MC (SLMP) und LS XGT: Anfrage/Antwort-Zuordnung, Antwortzeiten, unbeantwortete Anfragen, Live-Mitschnitt",
     mcp: "MCP-Server für KI-Clients — liest Ports, Modbus, MC und SCPI; schreibt nur in Simulatoren auf diesem PC",
   } satisfies Record<Tool["id"], string>,
 

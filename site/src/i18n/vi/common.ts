@@ -21,6 +21,7 @@ export default {
     "port-inspector": "Kiểm tra cổng COM, card mạng, cài đặt PC và kết nối không dây (Wi-Fi, Bluetooth) — chỉ đọc",
     "plc-simulator": "Mô phỏng server giao thức MC (SLMP) — thử HMI và phần mềm thu thập dữ liệu khi không có PLC",
     "hw-tester": "Ghi lại mất kết nối và độ trễ Wi-Fi, Internet, cùng nhật ký kết nối Bluetooth và USB (từ 0.10.0)",
+    packet: "Phân tích gói tin — Modbus TCP, MC (SLMP) và LS XGT: ghép yêu cầu/phản hồi, thời gian phản hồi, yêu cầu không có phản hồi, bắt gói trực tiếp",
     mcp: "Máy chủ MCP cho ứng dụng AI — đọc cổng, Modbus, MC và SCPI; chỉ ghi vào bộ mô phỏng trên PC này",
   } satisfies Record<Tool["id"], string>,
 

@@ -21,6 +21,7 @@ export default {
     "port-inspector": "Inspección de solo lectura de puertos COM, adaptadores de red, ajustes del PC e inalámbricos",
     "plc-simulator": "Simulador de servidor de protocolo MC (SLMP) para probar sin un PLC",
     "hw-tester": "Registro de cortes y latencia de Wi-Fi e Internet, y de conexiones Bluetooth y USB (desde 0.10.0)",
+    packet: "Analizador de paquetes — Modbus TCP, MC (SLMP) y LS XGT: emparejado petición/respuesta, tiempos de respuesta, peticiones sin respuesta, captura en vivo",
     mcp: "Servidor MCP para clientes de IA: lee puertos, Modbus, MC y SCPI; solo escribe en simuladores de este PC",
   } satisfies Record<Tool["id"], string>,
 
