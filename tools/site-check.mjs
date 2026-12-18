@@ -24,6 +24,9 @@ const TITLE_MAX = 66;
 const DESC_MIN = 70;
 const DESC_MAX = 160;
 const HTML_MAX = 150 * 1024;
+// 레지스터가 1,000칸이 넘는 장비 쪽(NEX1200 1,516칸 ≈ 650KB)은 표 한 장이라 나눌 수 없다 — 구글이 읽는 HTML 한도(2MB)보다 작은 1MB 까지만 허용
+const HTML_MAX_DEVICE = 1024 * 1024;
+const isDevicePage = (file) => /(^|\/)devices\/[^/]+\/[^/]+\/index\.html$/.test(file);
 
 const errors = [];
 const warns = [];
@@ -138,7 +141,8 @@ for (const f of htmlFiles) {
   const file = rel(f);
   const html = fs.readFileSync(f, "utf8");
   if (html.length > biggest.size) biggest = { file, size: html.length };
-  if (html.length > HTML_MAX) err(file, `HTML ${Math.round(html.length / 1024)}KB — ${HTML_MAX / 1024}KB 이하로`);
+  const htmlMax = isDevicePage(file) && html.length <= HTML_MAX_DEVICE && (html.match(/<tr data-filter-item/g) ?? []).length > 1000 ? HTML_MAX_DEVICE : HTML_MAX;
+  if (html.length > htmlMax) err(file, `HTML ${Math.round(html.length / 1024)}KB — ${htmlMax / 1024}KB 이하로`);
   const head = html.slice(0, html.indexOf("</head>") + 1 || undefined);
   const noindex = /<meta name="robots" content="[^"]*noindex/.test(head);
 

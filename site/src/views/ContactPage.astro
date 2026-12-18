@@ -9,6 +9,10 @@ import { REPO, type Lang } from "../data/tools";
 import { UI } from "../lib/i18n";
 import { CONTACT_EMAIL } from "@shared/links";
 import EmailOff from "../components/EmailOff.astro";
+import { DEVICES } from "../data/devices";
+import { GUIDES } from "../data/guides";
+import { WEB_TOOLS } from "../data/webTools";
+import { TOOLS } from "../data/tools";
 
 interface Props {
   lang: Lang;
@@ -16,6 +20,28 @@ interface Props {
 const { lang } = Astro.props;
 const t = UI[lang];
 const ko = lang === "ko";
+// «이 사이트에 대해» — 숫자는 빌드 때 데이터에서 센다(손으로 적지 않음)
+const regTotal = DEVICES.reduce((a, d) => a + d.registers.length, 0);
+const nf = (x: number) => x.toLocaleString("en-US");
+const about = ko
+  ? {
+      title: "이 사이트에 대해",
+      p: [
+        `PortDock 은 현장에서 장비와 통신을 시험하는 윈도우용 무료 프로그램·도구 ${TOOLS.length}종과, 같은 일을 브라우저에서 돕는 웹 도구 ${WEB_TOOLS.length}종·가이드 ${GUIDES.length}편·장비 Modbus 레지스터 맵 ${DEVICES.length}종(${nf(regTotal)}칸)을 모은 곳입니다. 프로그램은 GPL-3.0 오픈소스로 GitHub 에 공개되어 있고, 프로그램 안에는 광고가 없습니다.`,
+        "장비 레지스터 맵은 제조사가 공개한 통신 매뉴얼에서 주소·형식·단위·배율 같은 사실만 옮긴 비공식 자료입니다. 장비마다 근거 매뉴얼의 이름·판·확인한 날짜를 적고, 쪽 번호는 확인되는 칸마다 붙입니다. 근거가 모자라거나 매뉴얼 안에서 값이 엇갈리는 장비는 싣지 않았습니다. 같은 JSON 을 CC BY 4.0 으로 내려받을 수 있습니다.",
+        "가이드와 계산기는 통신·배선·계측에서 현장에 자주 나오는 문제를 풀이 순서와 계산식으로 설명합니다. 식과 기준값은 규격·제조사 자료에서 가져오고, 글에 작성일을 적습니다. 장비마다 값이 다를 수 있으므로 설계·시공 전에는 해당 장비의 매뉴얼과 규정을 확인해야 합니다.",
+        "틀린 곳이나 빠진 장비는 GitHub 이슈나 아래 문의로 알려 주세요. 매뉴얼 쪽 번호를 함께 주시면 확인해 고치고, 고친 이력은 저장소에 남습니다.",
+      ],
+    }
+  : {
+      title: "About this site",
+      p: [
+        `PortDock is a collection of ${TOOLS.length} free Windows programs and tools for testing communication with field equipment, plus ${WEB_TOOLS.length} browser tools, ${GUIDES.length} guides and Modbus register maps for ${DEVICES.length} devices (${nf(regTotal)} registers). The programs are open source under GPL-3.0 on GitHub, and the programs contain no advertising.`,
+        "The device register maps are an unofficial summary of facts only — addresses, types, units and scaling — taken from the makers' published communication manuals. Each device lists its source manual, edition and check date, and rows carry the manual page where it could be confirmed. Devices whose manuals are too thin or contradict themselves are left out. The same JSON can be downloaded under CC BY 4.0.",
+        "The guides and calculators explain problems that come up often in communication, wiring and measurement, with the steps and formulas. Formulas and reference values come from standards and maker documents, and each guide shows its publication date. Values can differ by device, so check the device manual and the applicable rules before design or installation.",
+        "If something is wrong or a device is missing, tell us in a GitHub issue or through the contact options on this page. With the manual page number we check it and fix it, and the history of each fix stays in the repository.",
+      ],
+    };
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 const L = ko
   ? {
@@ -155,6 +181,10 @@ const L = ko
       </div>
     </aside>
   </div>
+  <section class="wrap prose" style="padding-top:8px" id="about">
+    <h2>{about.title}</h2>
+    {about.p.map((x) => <p>{x}</p>)}
+  </section>
   {siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />}
   <script>
     // 메일 주소 복사 — 클립보드를 못 쓰면(권한·옛 브라우저) 주소를 선택해 둔다

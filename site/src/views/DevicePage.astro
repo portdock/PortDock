@@ -12,6 +12,7 @@ import { GUIDES } from "../data/guides";
 import { webToolByPath } from "../data/webTools";
 import { CC_BY, DEVICES, LICENSE_URL, RELEASE, SCHEMA_URL, dataHome, devPath, rawUrl, sourceUrl } from "../data/devices";
 import { DATASET_NAME, citeText } from "../lib/dataRelease";
+import { deviceOverview } from "../lib/deviceOverview";
 import { appTagline, isTranslated, link, ui, url } from "../lib/i18n";
 import { KIND_TEXT, devRegs, refText, type Device, type DevRegister } from "@shared/devices";
 import { kinds9, page9, summary9 } from "../i18n/index";
@@ -245,6 +246,15 @@ const ld = {
     <p class="dev-caution">
       {T.caution}
     </p>
+
+    {
+      core && (
+        <>
+          <h2>{lang === "ko" ? "이 맵 한눈에" : "At a glance"}</h2>
+          {deviceOverview(dev, lang as "ko" | "en", kindName, name).map((p) => <p>{p}</p>)}
+        </>
+      )
+    }
 
     <h2>{T.commTitle}</h2>
     <div class="tbl">
