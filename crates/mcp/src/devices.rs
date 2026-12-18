@@ -51,6 +51,28 @@ pub fn filter_registers(mut v: Value, table: Option<&str>, query: Option<&str>) 
     v
 }
 
+/// 결과가 상한(max)을 넘으면 레지스터를 앞에서부터 들어가는 만큼만 남기고 «truncated» 로 알린다 — 잘린 JSON 대신 읽을 수 있는 JSON 을 준다.
+/// 큰 맵(예: 1,516칸)은 table·register_search 로 줄여 다시 부르면 된다. 여유 4KB 는 redact·덧붙는 글 몫.
+pub fn fit(mut v: Value, max: usize) -> Value {
+    let budget = max.saturating_sub(4096);
+    if v.to_string().len() <= budget {
+        return v;
+    }
+    let Some(regs) = v.get_mut("registers").and_then(Value::as_array_mut).map(std::mem::take) else {
+        return v;
+    };
+    let total = regs.len();
+    let (mut lo, mut hi) = (0usize, total);
+    while lo < hi {
+        let mid = (lo + hi).div_ceil(2);
+        v["registers"] = Value::Array(regs[..mid].to_vec());
+        if v.to_string().len() <= budget { lo = mid } else { hi = mid - 1 }
+    }
+    v["registers"] = Value::Array(regs[..lo].to_vec());
+    v["truncated"] = json!({ "shown": lo, "total": total, "hint": "Too large for one result — call again with table and/or register_search to narrow it. / 결과가 커서 앞부분만 줬습니다 — table·register_search 로 줄여 다시 부르세요" });
+    v
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -70,9 +92,24 @@ mod tests {
         for (id, s) in DEVICE_FILES {
             let v: Value = serde_json::from_str(s).unwrap_or_else(|e| panic!("{id}: {e}"));
             assert_eq!(v["id"].as_str(), Some(*id));
-            // 압축 JSON 이 결과 크기 상한 안에 든다
-            assert!(v.to_string().len() < crate::guard::MAX_RESULT, "{id}");
+            // 결과 크기 상한을 넘는 큰 맵은 fit 이 상한 안으로 줄인다(잘린 JSON 이 아니라 읽을 수 있는 JSON)
+            let f = fit(v.clone(), crate::guard::MAX_RESULT);
+            assert!(f.to_string().len() < crate::guard::MAX_RESULT, "{id}");
+            assert_eq!(f.get("truncated").is_some(), v.to_string().len() > crate::guard::MAX_RESULT - 4096, "{id}");
         }
+    }
+
+    #[test]
+    fn fit_keeps_valid_json_and_reports_truncation() {
+        let big = get("nexcontrol/nex1200").unwrap();
+        let f = fit(big.clone(), crate::guard::MAX_RESULT);
+        let shown = f["truncated"]["shown"].as_u64().unwrap() as usize;
+        assert!(shown > 0 && shown < big["registers"].as_array().unwrap().len());
+        assert_eq!(f["registers"].as_array().unwrap().len(), shown);
+        assert_eq!(f["truncated"]["total"], big["registers"].as_array().unwrap().len());
+        // 줄여 부르면(표 하나) 잘리지 않아도 된다
+        let one = fit(filter_registers(big, Some("coils"), None), crate::guard::MAX_RESULT);
+        assert!(one.get("truncated").is_none());
     }
 
     #[test]

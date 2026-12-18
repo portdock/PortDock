@@ -613,6 +613,7 @@ pub fn device_map_get(a: DeviceMapArgs) -> Result<Value, String> {
         Some(id) => {
             let v = crate::devices::get(id).ok_or_else(|| format!("no device map «{id}» — call without id to list / 그런 장비 맵이 없습니다"))?;
             let v = crate::devices::filter_registers(v, a.table.as_deref(), a.register_search.as_deref());
+            let v = crate::devices::fit(v, crate::guard::MAX_RESULT);
             Ok(json!({ "map": v, "attribution": crate::devices::ATTRIBUTION }))
         }
     }
