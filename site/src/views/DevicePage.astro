@@ -13,6 +13,7 @@ import { webToolByPath } from "../data/webTools";
 import { CC_BY, DEVICES, LICENSE_URL, RELEASE, SCHEMA_URL, dataHome, devPath, rawUrl, sourceUrl } from "../data/devices";
 import { DATASET_NAME, citeText } from "../lib/dataRelease";
 import { deviceOverview } from "../lib/deviceOverview";
+import { deviceFrames, respLayout } from "../lib/deviceFrames";
 import { appTagline, isTranslated, link, ui, url } from "../lib/i18n";
 import { KIND_TEXT, devRegs, refText, type Device, type DevRegister } from "@shared/devices";
 import { kinds9, page9, summary9 } from "../i18n/index";
@@ -187,6 +188,18 @@ const scaleText = (r: DevRegister) => [r.scale != null && r.scale !== 1 ? `×${r
 const fcText = (r: DevRegister) => r.fc.map((f) => f.toString(16).toUpperCase().padStart(2, "0")).join("·");
 const accessText = { r: "R", rw: "R/W", w: "W" };
 
+// 예제 요청 프레임(한·영) — 읽기 요청만, 응답은 구조만(값을 지어내지 않는다)
+const frames = core ? deviceFrames(dev) : [];
+const frameUnit = dev.comm.unit ?? 1;
+const kindLabel = (k: "first" | "block" | "bit") =>
+  lang === "ko" ? { first: "첫 값 읽기", block: "이어진 칸 한 번에 읽기", bit: "비트 읽기" }[k] : { first: "Read the first value", block: "Read consecutive registers in one request", bit: "Read a bit" }[k];
+const decodeText = (r: DevRegister) => {
+  const t = r.type === "string" ? `STRING(${r.len})` : r.type.toUpperCase();
+  const ord = (r.order ?? dev.comm.order) && devRegs(r) > 1 && r.type !== "string" ? ` ${r.order ?? dev.comm.order}` : "";
+  const sc = scaleText(r);
+  return `${t}${ord}${sc ? ` · ${sc}` : ""}`;
+};
+
 const c = dev.comm;
 const commRows: [string, string][] = [];
 commRows.push([T.protocol, dev.protocols.map((p) => ({ rtu: "Modbus RTU", ascii: "Modbus ASCII", tcp: "Modbus TCP" })[p]).join(", ")]);
@@ -252,6 +265,55 @@ const ld = {
         <>
           <h2>{lang === "ko" ? "이 맵 한눈에" : "At a glance"}</h2>
           {deviceOverview(dev, lang as "ko" | "en", kindName, name).map((p) => <p>{p}</p>)}
+        </>
+      )
+    }
+
+    {
+      frames.length > 0 && (
+        <>
+          <h2>{lang === "ko" ? "예제 요청 프레임" : "Example request frames"}</h2>
+          <p>
+            {lang === "ko"
+              ? `이 장비의 맵으로 만든 읽기 요청입니다(국번 ${frameUnit}, 출하 기준). 주소·함수 코드·개수는 아래 표에서 가져왔고 CRC 는 계산한 값입니다. 응답의 값은 장비 상태마다 달라서 적지 않고 구조만 보입니다. 쓰기 요청은 장비 설정을 바꾸므로 만들지 않았습니다.`
+              : `Read requests built from this device's map (slave ID ${frameUnit}, factory value). Addresses, function codes and counts come from the table below, and the CRC is calculated. Response values depend on the device's state, so only the layout is shown. Write requests are not generated because they change device settings.`}
+          </p>
+          <div class="tbl">
+            <table class="t">
+              <thead>
+                <tr>
+                  <th>{lang === "ko" ? "무엇" : "What"}</th>
+                  <th>{lang === "ko" ? "요청 (HEX)" : "Request (HEX)"}</th>
+                  <th>{lang === "ko" ? "풀이" : "Breakdown"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {frames.map((f) => (
+                  <tr>
+                    <td>
+                      {kindLabel(f.kind)}
+                      <br />
+                      <small lang={dataLang}>{f.regs.map((r) => dt(r.name)).slice(0, 3).join(" · ")}{f.regs.length > 3 ? " …" : ""}</small>
+                    </td>
+                    <td class="mono">
+                      {f.rtu && <div>RTU {f.rtu}</div>}
+                      {f.tcp && <div>TCP {f.tcp}</div>}
+                    </td>
+                    <td>
+                      {lang === "ko"
+                        ? `국번 ${frameUnit} · 함수 ${f.fc.toString(16).toUpperCase().padStart(2, "0")} · 시작 주소 ${f.reg.address}(${hex(f.reg.address)}, 매뉴얼 ${f.reg.manualAddress}) · 개수 ${f.qty}`
+                        : `slave ${frameUnit} · function ${f.fc.toString(16).toUpperCase().padStart(2, "0")} · start ${f.reg.address} (${hex(f.reg.address)}, manual ${f.reg.manualAddress}) · quantity ${f.qty}`}
+                      {f.rtu && <div class="note">{lang === "ko" ? "응답(RTU) 구조: " : "Response layout (RTU): "}<span class="mono">{respLayout(f, frameUnit, lang as "ko" | "en")}</span></div>}
+                      {f.fc <= 4 && f.fc >= 3 && <div class="note">{lang === "ko" ? "값 해석: " : "Decode as: "}{f.regs.slice(0, 3).map((r) => decodeText(r)).join(" / ")}</div>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            {lang === "ko" ? "프레임을 붙여 넣어 풀어 보는 곳: " : "To check a frame, paste it here: "}<a href={link(lang, "tools/modbus-decoder/")}>{pageName(lang, "tools/modbus-decoder/")}</a>
+          </p>
         </>
       )
     }

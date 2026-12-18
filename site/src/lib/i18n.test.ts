@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isHiddenLang } from "../data/hidden.ts";
 import { CORE_LANGS, EXTRA_LANGS, LANGS, LANG_META, url } from "../i18n/langs.ts";
 import { DEVICE_IDS, DEVICE_PATHS, LATER, LATER_PATHS, MORE, SCOPE, SCOPE2, SCOPE3, SCOPE4, SCOPE5, SCOPE6, SCOPE7, SCOPE8, SCOPE9, SCOPE_PATHS, SCOPE9_PATHS, SCOPE8_PATHS, SCOPE7_PATHS, SCOPE6_PATHS, SCOPE5_PATHS, SCOPE4_PATHS, SCOPE3_PATHS, SCOPE2_PATHS, extraPages, isTranslated, langsOf, link, pathsOf, staticPaths, type Page2Id, type Page3Id, type Page4Id, type Page5Id, type Page6Id, type Page7Id, type Page8Id, type Scope2Path, type Scope3Path, type Scope4Path, type Scope5Path, type Scope6Path, type Scope7Path, type Scope8Path } from "../i18n/scope.ts";
 import { DICTS, DICTS2, DICTS3, DICTS4, DICTS5, DICTS6, DICTS7, DICTS8, DICTS9 } from "../i18n/index.ts";
@@ -78,7 +79,8 @@ test("번역 범위의 쪽은 한국어·영어 쪽이 있고, 추가 언어마�
   for (const l of EXTRA_LANGS) {
     assert.deepEqual(
       staticPaths(l).map((x) => x.props.path),
-      [...SCOPE_PATHS, ...LATER_PATHS.filter((p) => MORE[l]?.includes(p))],
+      // 숨긴 언어(data/hidden.ts)는 쪽을 만들지 않는다
+      isHiddenLang(l) ? [] : [...SCOPE_PATHS, ...LATER_PATHS.filter((p) => MORE[l]?.includes(p))],
     );
     // 주소 파일이 언어를 넘기는지(복사하고 lang 을 안 바꾸면 다른 언어의 범위로 만든다)
     const file = fs.readFileSync(path.join(SRC, "pages", l, "[...path].astro"), "utf8");
